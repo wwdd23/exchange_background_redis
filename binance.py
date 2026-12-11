@@ -58,11 +58,18 @@ def on_message(ws, message):
     try:
         if isinstance(d, list):
             for info in d:
-
                 if "24hrMiniTicker" ==  info["e"]:
                     #print(message)
                     data = formatTicker(info)
                     #print(data)
+                    symbol = data["symbol"]
+                    ch = data["channel"]
+                    # print(message)
+                    key = exchange + "-" + ch + "-" + symbol
+                    r.hmset(key, data)
+                elif "24hrTicker" ==  info["e"]:
+                    data = formatTickerData(info)
+                    # print(data)
                     symbol = data["symbol"]
                     ch = data["channel"]
                     # print(message)
@@ -76,10 +83,19 @@ def on_message(ws, message):
                 key = exchange + "-" + ch + "-" + symbol
                 r.hmset(key, data)
 
-        
-
     except Exception as e:
         print("error: %s" % e)
+
+def formatTickerData(trade):
+    return {
+            "channel": trade["e"],
+            "timestamp": trade["E"],
+            "ask": trade["a"],
+            "askSize": trade["A"],
+            "bid": trade["b"],
+            "bidSize": trade["B"],
+            "symbol": trade['s']
+            }
 
 def formatTradeData(trade):
     return {
@@ -128,6 +144,7 @@ def on_open(ws):
                 "params":
                 [
                     "!miniTicker@arr",
+                    "!ticker@arr",
                     #"filusdt@ticker",
                     ],
                 "id": 1
